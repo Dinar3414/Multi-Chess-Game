@@ -1,0 +1,473 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title><%= title %></title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background: linear-gradient(135deg, #0f0c29, #302b63, #24243e);
+            font-family: 'Inter', sans-serif;
+            min-height: 100vh;
+            color: #fff;
+            overflow-x: hidden;
+            position: relative;
+        }
+
+        body::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: 
+                radial-gradient(circle at 20% 80%, rgba(120, 119, 198, 0.3) 0%, transparent 50%),
+                radial-gradient(circle at 80% 20%, rgba(255, 119, 198, 0.3) 0%, transparent 50%),
+                radial-gradient(circle at 40% 40%, rgba(120, 219, 255, 0.2) 0%, transparent 50%);
+            z-index: -1;
+        }
+
+        .glass-effect {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            border-radius: 20px;
+            box-shadow: 
+                0 8px 32px rgba(0, 0, 0, 0.3),
+                inset 0 1px 0 rgba(255, 255, 255, 0.2);
+        }
+
+        .neon-glow {
+            box-shadow: 
+                0 0 20px rgba(59, 130, 246, 0.5),
+                0 0 40px rgba(59, 130, 246, 0.3),
+                0 0 60px rgba(59, 130, 246, 0.1);
+        }
+
+        .chess-board {
+            display: grid;
+            grid-template-columns: repeat(8, 1fr);
+            grid-template-rows: repeat(8, 1fr);
+            width: 600px;
+            height: 600px;
+            border: 12px solid #1e293b;
+            border-radius: 16px;
+            box-shadow: 
+                0 25px 50px rgba(0, 0, 0, 0.5),
+                0 0 100px rgba(59, 130, 246, 0.2),
+                inset 0 1px 0 rgba(255, 255, 255, 0.1);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .chess-board::before {
+            content: '';
+            position: absolute;
+            top: -2px;
+            left: -2px;
+            right: -2px;
+            bottom: -2px;
+            background: linear-gradient(45deg, #ff6b6b, #4ecdc4, #45b7d1, #96ceb4, #feca57, #ff9ff3, #54a0ff);
+            background-size: 400% 400%;
+            border-radius: 18px;
+            z-index: -1;
+            animation: gradientShift 8s ease infinite;
+            filter: blur(10px);
+            opacity: 0.7;
+        }
+
+        @keyframes gradientShift {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+
+        .square {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 54px;
+            cursor: pointer;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .square::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(135deg, rgba(255,255,255,0.1) 0%, rgba(255,255,255,0) 100%);
+            opacity: 0;
+            transition: opacity 0.3s ease;
+        }
+
+        .square:hover::before {
+            opacity: 1;
+        }
+
+        .square.light {
+            background: linear-gradient(135deg, #f0d9b5, #e8d1a4);
+        }
+
+        .square.dark {
+            background: linear-gradient(135deg, #b58863, #a67b5b);
+        }
+
+        .square.highlight::after {
+            content: '';
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            background: radial-gradient(circle, rgba(74, 222, 128, 0.3) 0%, transparent 70%);
+            animation: pulse 2s infinite;
+        }
+
+        .square.valid-move::before {
+            content: '';
+            position: absolute;
+            width: 24px;
+            height: 24px;
+            background: radial-gradient(circle, rgba(34, 197, 94, 0.6) 0%, rgba(34, 197, 94, 0.2) 70%);
+            border-radius: 50%;
+            animation: bounce 1s infinite;
+        }
+
+        .square.selected {
+            background: linear-gradient(135deg, rgba(253, 224, 71, 0.6), rgba(234, 179, 8, 0.6)) !important;
+            box-shadow: inset 0 0 20px rgba(253, 224, 71, 0.4);
+        }
+
+        .square.last-move {
+            background: linear-gradient(135deg, rgba(96, 165, 250, 0.4), rgba(59, 130, 246, 0.4)) !important;
+        }
+
+        .square.check {
+            background: linear-gradient(135deg, rgba(239, 68, 68, 0.6), rgba(220, 38, 38, 0.6)) !important;
+            animation: shake 0.5s ease-in-out;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 0.6; }
+            50% { opacity: 1; }
+        }
+
+        @keyframes bounce {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.2); }
+        }
+
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-2px); }
+            75% { transform: translateX(2px); }
+        }
+
+        .piece {
+            user-select: none;
+            pointer-events: none;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            text-shadow: 
+                0 2px 4px rgba(0, 0, 0, 0.5),
+                0 0 20px currentColor;
+            position: relative;
+            z-index: 2;
+        }
+
+        .piece.white {
+            color: #f8fafc;
+            filter: drop-shadow(0 4px 8px rgba(0, 0, 0, 0.3));
+        }
+
+        .piece.black {
+            color: #1e293b;
+            filter: drop-shadow(0 4px 8px rgba(255, 255, 255, 0.1));
+        }
+
+        .piece.dragging {
+            transform: scale(1.15) rotate(5deg);
+            filter: drop-shadow(0 8px 16px rgba(0, 0, 0, 0.4));
+            z-index: 1000;
+        }
+
+        .flipped {
+            transform: rotate(180deg);
+        }
+
+        .flipped .piece {
+            transform: rotate(180deg);
+        }
+
+        .status-card {
+            background: linear-gradient(135deg, rgba(59, 130, 246, 0.2), rgba(139, 92, 246, 0.2));
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            border-radius: 20px;
+            padding: 24px 32px;
+            margin-bottom: 24px;
+            box-shadow: 
+                0 8px 32px rgba(0, 0, 0, 0.3),
+                0 0 40px rgba(59, 130, 246, 0.2),
+                inset 0 1px 0 rgba(255, 255, 255, 0.1);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .status-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(45deg, transparent, rgba(255, 255, 255, 0.1), transparent);
+            transform: translateX(-100%);
+            transition: transform 0.6s;
+        }
+
+        .status-card:hover::before {
+            transform: translateX(100%);
+        }
+
+        .player-badge {
+            background: linear-gradient(135deg, #3b82f6, #8b5cf6);
+            border-radius: 25px;
+            padding: 12px 24px;
+            margin: 0 12px;
+            font-weight: 600;
+            box-shadow: 0 4px 15px rgba(59, 130, 246, 0.4);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .player-badge::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(45deg, transparent, rgba(255, 255, 255, 0.2), transparent);
+            transform: translateX(-100%);
+        }
+
+        .player-badge:hover::before {
+            transform: translateX(100%);
+            transition: transform 0.6s;
+        }
+
+        .btn {
+            background: linear-gradient(135deg, #10b981, #059669);
+            border: none;
+            border-radius: 12px;
+            padding: 14px 28px;
+            color: white;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            box-shadow: 0 6px 20px rgba(16, 185, 129, 0.4);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .btn::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(45deg, transparent, rgba(255, 255, 255, 0.2), transparent);
+            transform: translateX(-100%);
+        }
+
+        .btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 12px 25px rgba(16, 185, 129, 0.6);
+        }
+
+        .btn:hover::before {
+            transform: translateX(100%);
+            transition: transform 0.6s;
+        }
+
+        .btn:active {
+            transform: translateY(-1px);
+        }
+
+        .move-history {
+            background: rgba(15, 23, 42, 0.8);
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 16px;
+            padding: 20px;
+            max-width: 400px;
+            max-height: 200px;
+            overflow-y: auto;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+        }
+
+        .move-history::-webkit-scrollbar {
+            width: 6px;
+        }
+
+        .move-history::-webkit-scrollbar-track {
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 3px;
+        }
+
+        .move-history::-webkit-scrollbar-thumb {
+            background: linear-gradient(135deg, #3b82f6, #8b5cf6);
+            border-radius: 3px;
+        }
+
+        .coordinates {
+            position: absolute;
+            font-size: 12px;
+            font-weight: 600;
+            color: rgba(255, 255, 255, 0.7);
+            pointer-events: none;
+        }
+
+        .file-coordinates {
+            bottom: 4px;
+            right: 6px;
+        }
+
+        .rank-coordinates {
+            top: 4px;
+            left: 6px;
+        }
+
+        .flipped .file-coordinates {
+            top: 4px;
+            left: 6px;
+            bottom: auto;
+            right: auto;
+        }
+
+        .flipped .rank-coordinates {
+            bottom: 4px;
+            right: 6px;
+            top: auto;
+            left: auto;
+        }
+
+        /* Animation for new moves */
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .move-item {
+            animation: slideIn 0.3s ease-out;
+        }
+
+        /* Responsive design */
+        @media (max-width: 768px) {
+            .chess-board {
+                width: 90vw;
+                height: 90vw;
+                max-width: 400px;
+                max-height: 400px;
+            }
+            
+            .piece {
+                font-size: 40px;
+            }
+            
+            .container {
+                padding: 10px;
+            }
+        }
+
+        /* Floating animation for header */
+        @keyframes float {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-10px); }
+        }
+
+        .floating {
+            animation: float 3s ease-in-out infinite;
+        }
+    </style>
+</head>
+<body class="flex flex-col items-center justify-center min-h-screen p-4 md:p-8">
+    <!-- Animated Background Elements -->
+    <div class="absolute top-10 left-10 w-4 h-4 bg-blue-400 rounded-full opacity-20 animate-pulse"></div>
+    <div class="absolute top-20 right-20 w-6 h-6 bg-purple-400 rounded-full opacity-30 animate-bounce"></div>
+    <div class="absolute bottom-20 left-20 w-8 h-8 bg-cyan-400 rounded-full opacity-25 animate-ping"></div>
+    
+    <div class="container max-w-6xl mx-auto text-center">
+        <!-- Header -->
+        <div class="mb-8 floating">
+            <h1 class="text-5xl md:text-6xl font-bold mb-4 bg-gradient-to-r from-cyan-400 via-blue-500 to-purple-500 bg-clip-text text-transparent">
+                ♛ CHESS MASTERS ♛
+            </h1>
+            <p class="text-lg text-gray-300">Real-time multiplayer chess experience</p>
+        </div>
+        
+        <!-- Status Card -->
+        <div class="status-card inline-block mb-6">
+            <div id="gameStatus" class="text-2xl font-semibold bg-gradient-to-r from-green-400 to-cyan-400 bg-clip-text text-transparent">
+                Connecting...
+            </div>
+        </div>
+
+        <!-- Player Info and Controls -->
+        <div class="flex flex-col md:flex-row items-center justify-center gap-6 mb-8">
+            <div id="playerInfo" class="text-xl glass-effect px-6 py-3">
+                Role: <span id="playerRole" class="player-badge">Connecting...</span>
+            </div>
+            <button id="resetBtn" class="btn text-lg">
+                🔄 New Game
+            </button>
+        </div>
+
+        <!-- Game Board and History -->
+        <div class="flex flex-col lg:flex-row items-center justify-center gap-8">
+            <!-- Chess Board Container -->
+            <div class="relative">
+                <div id="chessBoard" class="chess-board relative z-10"></div>
+                <!-- Board coordinates will be added via JavaScript -->
+            </div>
+            
+            <!-- Move History -->
+            <div class="move-history glass-effect">
+                <h3 class="font-semibold text-lg mb-3 text-cyan-400">📜 Move History</h3>
+                <div id="historyList" class="text-sm space-y-1"></div>
+            </div>
+        </div>
+
+        <!-- Footer -->
+        <div class="mt-8 text-gray-400">
+            <p>Play chess in real-time with players around the world</p>
+        </div>
+    </div>
+
+    <!-- Socket.io Client -->
+    <script src="/socket.io/socket.io.js"></script>
+    <!-- Chess.js Library -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/chess.js/0.10.3/chess.min.js"></script>
+    <!-- Game Script -->
+    <script src="/js/chessgame.js"></script>
+</body>
+</html>
